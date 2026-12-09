@@ -1,5 +1,9 @@
-// prisma/seed.js — datos iniciales para probar la relación Categoria → Producto
+// prisma/seed.js — datos iniciales (Hito 3: usuarios con hash bcrypt). Se puede ejecutar varias veces.
+// CONTRASEÑAS DE DESARROLLO: solo para pruebas locales. Cámbialas en un despliegue real.
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+
 const prisma = new PrismaClient();
 
 async function main() {
@@ -23,7 +27,18 @@ async function main() {
     create: { nombre: 'Café campesino', precio: 2500, stock: 100, categoriaId: bebidas.id },
   });
 
-  console.log('Seed aplicado.');
+  const usuarios = [
+    { nombre: 'Administrador CampusEats', email: 'admin@campuseats.co', password: 'Admin123*', rol: 'ADMIN' },
+    { nombre: 'Cliente de Prueba', email: 'cliente@campuseats.co', password: 'Cliente123*', rol: 'CLIENTE' },
+  ];
+  for (const { password, ...datos } of usuarios) {
+    const passwordHash = await bcrypt.hash(password, 10);
+    await prisma.usuario.upsert({ where: { email: datos.email }, update: { ...datos, passwordHash }, create: { ...datos, passwordHash } });
+  }
+
+  console.log('Seed aplicado. Usuarios de prueba:');
+  console.log('  ADMIN    admin@campuseats.co    Admin123*');
+  console.log('  CLIENTE  cliente@campuseats.co  Cliente123*');
 }
 
 main()

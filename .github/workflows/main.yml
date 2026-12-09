@@ -1,0 +1,50 @@
+# .github/workflows/main.yml — Semana 15: CI (pruebas con PostgreSQL real + build de la imagen Docker)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: campuseats
+          POSTGRES_PASSWORD: campuseats123
+          POSTGRES_DB: campuseats_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U campuseats -d campuseats_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://campuseats:campuseats123@localhost:5432/campuseats_db?schema=public
+      JWT_SECRET: secreto-solo-para-ci-0123456789abcdef0123456789abcdef
+      NODE_ENV: test
+      RATE_LIMIT_MAX: "100000"
+      AUTH_RATE_LIMIT_MAX: "100000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npm run seed
+      - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t campuseats-api:ci .

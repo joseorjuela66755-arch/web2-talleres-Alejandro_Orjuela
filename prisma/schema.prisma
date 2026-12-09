@@ -1,4 +1,4 @@
-// prisma/schema.prisma — Semana 6 (modelos) + Semana 7 (relación Categoria–Producto)
+// prisma/schema.prisma — Semana 6 (modelos) + Semana 7 (relación Categoria–Producto) + Hito 3 (usuarios y pedidos)
 generator client {
   provider = "prisma-client-js"
 }
@@ -27,6 +27,7 @@ model Producto {
   categoria   Categoria? @relation(fields: [categoriaId], references: [id])
 
   movimientos MovimientoStock[]
+  items       ItemPedido[]
 
   @@map("productos")
 }
@@ -48,4 +49,60 @@ model MovimientoStock {
   producto   Producto @relation(fields: [productoId], references: [id])
 
   @@map("movimientos_stock")
+}
+
+// Hito 3: autenticación JWT con roles. passwordHash guarda el hash bcrypt, nunca la contraseña.
+enum Rol {
+  ADMIN
+  CLIENTE
+}
+
+model Usuario {
+  id           Int      @id @default(autoincrement())
+  nombre       String   @db.VarChar(80)
+  email        String   @unique @db.VarChar(120)
+  passwordHash String
+  rol          Rol      @default(CLIENTE)
+  creadoEn     DateTime @default(now())
+
+  pedidos Pedido[]
+
+  @@map("usuarios")
+}
+
+enum EstadoPedido {
+  PENDIENTE
+  PREPARANDO
+  LISTO
+  ENTREGADO
+  CANCELADO
+}
+
+model Pedido {
+  id            Int          @id @default(autoincrement())
+  estado        EstadoPedido @default(PENDIENTE)
+  total         Int
+  creadoEn      DateTime     @default(now())
+  actualizadoEn DateTime     @updatedAt
+
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  items ItemPedido[]
+
+  @@index([usuarioId])
+  @@map("pedidos")
+}
+
+model ItemPedido {
+  id             Int @id @default(autoincrement())
+  cantidad       Int
+  precioUnitario Int // precio al momento de la compra (no cambia si el producto sube de precio)
+
+  pedidoId   Int
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  productoId Int
+  producto   Producto @relation(fields: [productoId], references: [id])
+
+  @@map("items_pedido")
 }

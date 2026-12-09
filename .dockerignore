@@ -1,0 +1,17 @@
+node_modules
+npm-debug.log
+.env
+.git
+.github
+logs
+docs
+*.docx
+*.md
+*.MD
+grande.txt
+experimento*.js
+eventloop.js
+orden.js
+servidor.js
+Dockerfile
+docker-compose.yml
