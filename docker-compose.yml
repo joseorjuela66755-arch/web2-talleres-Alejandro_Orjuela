@@ -1,0 +1,17 @@
+# docker-compose.yml — Semana 6: PostgreSQL 16 para CampusEats
+services:
+  campuseats-db:
+    image: postgres:16
+    container_name: campuseats-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: campuseats
+      POSTGRES_PASSWORD: campuseats123
+      POSTGRES_DB: campuseats_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - campuseats_data:/var/lib/postgresql/data
+
+volumes:
+  campuseats_data:

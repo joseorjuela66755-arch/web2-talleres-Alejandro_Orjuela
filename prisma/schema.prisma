@@ -1,0 +1,51 @@
+// prisma/schema.prisma — Semana 6 (modelos) + Semana 7 (relación Categoria–Producto)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Categoria {
+  id        Int        @id @default(autoincrement())
+  nombre    String     @unique @db.VarChar(60)
+  productos Producto[]
+
+  @@map("categorias")
+}
+
+model Producto {
+  id        Int      @id @default(autoincrement())
+  nombre    String   @unique @db.VarChar(80)
+  precio    Int
+  stock     Int      @default(0)
+  creadoEn  DateTime @default(now())
+
+  categoriaId Int?
+  categoria   Categoria? @relation(fields: [categoriaId], references: [id])
+
+  movimientos MovimientoStock[]
+
+  @@map("productos")
+}
+
+// Semana 7: historial de movimientos de stock, usado para demostrar una transacción
+// (crear el movimiento y actualizar el stock del producto de forma atómica).
+enum TipoMovimiento {
+  ENTRADA
+  SALIDA
+}
+
+model MovimientoStock {
+  id        Int            @id @default(autoincrement())
+  tipo      TipoMovimiento
+  cantidad  Int
+  creadoEn  DateTime       @default(now())
+
+  productoId Int
+  producto   Producto @relation(fields: [productoId], references: [id])
+
+  @@map("movimientos_stock")
+}

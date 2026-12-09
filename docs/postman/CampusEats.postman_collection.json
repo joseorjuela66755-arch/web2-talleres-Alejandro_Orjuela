@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "CampusEats — Hito 2 (Avance 1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "base_url", "value": "http://localhost:3000" }],
+  "item": [
+    {
+      "name": "Categorias",
+      "item": [
+        {
+          "name": "POST crear categoria (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/categorias",
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Postres\"}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));"] } }]
+        },
+        {
+          "name": "GET listar categorias (200)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/categorias" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "GET listar (200)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/productos" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "GET uno (200)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/productos/1" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "POST crear (201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos",
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Empanada\",\"precio\":2000,\"stock\":40}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('201 Created', () => pm.response.to.have.status(201));"] } }]
+        },
+        {
+          "name": "PUT actualizar (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos/1",
+            "body": { "mode": "raw", "raw": "{\"precio\":13000}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "PATCH ajustar stock - ENTRADA (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos/1/stock",
+            "body": { "mode": "raw", "raw": "{\"tipo\":\"ENTRADA\",\"cantidad\":10}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+        },
+        {
+          "name": "PATCH ajustar stock - SALIDA insuficiente (409)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos/1/stock",
+            "body": { "mode": "raw", "raw": "{\"tipo\":\"SALIDA\",\"cantidad\":999999}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }]
+        },
+        {
+          "name": "DELETE eliminar (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-api-key", "value": "secreta123" }],
+            "url": "{{base_url}}/api/productos/2"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('204 No Content', () => pm.response.to.have.status(204));"] } }]
+        },
+        {
+          "name": "POST crear (400 - precio negativo)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos",
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"X\",\"precio\":-5}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400 Bad Request', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "POST crear (409 - nombre duplicado)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos",
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Jugo natural\",\"precio\":4000}" }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }]
+        },
+        {
+          "name": "GET uno (404 - no existe)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/productos/9999" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404 Not Found', () => pm.response.to.have.status(404));"] } }]
+        },
+        {
+          "name": "DELETE eliminar (401 - sin api key)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/api/productos/1" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }]
+        }
+      ]
+    }
+  ]
+}
